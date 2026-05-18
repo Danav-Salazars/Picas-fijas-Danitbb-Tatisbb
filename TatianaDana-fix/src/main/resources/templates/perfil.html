@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Picas y Fijas – Mi Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); min-height: 100vh; }
+        .card { background: white; border-radius: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+        .row { border-bottom: 1px solid #f0f0f0; }
+        .row:last-child { border-bottom: none; }
+        .teal { color: #2ecc9a; }
+        .btn-primary { background: #2ecc9a; color: white; border-radius: 10px; font-weight: 600; transition: background 0.2s; }
+        .btn-primary:hover { background: #27b589; }
+        .stat-box { background: #f4fdfb; border-radius: 12px; padding: 14px 18px; text-align: center; }
+        .stat-val { font-size: 1.7rem; font-weight: 900; color: #2ecc9a; }
+        .stat-lbl { font-size: 0.72rem; color: #999; font-weight: 600; margin-top: 2px; }
+        .badge-ganada  { background: #d1fae5; color: #065f46; border-radius: 8px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; }
+        .badge-perdida { background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700; }
+    </style>
+</head>
+<body class="flex flex-col items-center p-4 pt-8">
+
+<!-- Navbar -->
+<div class="w-full max-w-sm flex justify-between items-center mb-4 px-1">
+    <div class="flex items-center gap-2">
+        <span class="text-xl" th:text="${avatar}">🧙</span>
+        <span class="text-gray-700 font-bold" th:text="${nombreUsuario}">Jugador</span>
+    </div>
+    <div class="flex gap-3">
+        <a th:href="@{/juego}"   class="text-teal-500 text-sm font-semibold hover:text-teal-700">🎯 Jugar</a>
+        <a th:href="@{/ranking}" class="text-teal-500 text-sm font-semibold hover:text-teal-700">🏆 Ranking</a>
+    </div>
+</div>
+
+<!-- Estadísticas resumen -->
+<div class="w-full max-w-sm grid grid-cols-3 gap-2 mb-4">
+    <div class="stat-box">
+        <div class="stat-val" th:text="${totalPartidas}">0</div>
+        <div class="stat-lbl">Partidas</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-val" th:text="${ganadas}">0</div>
+        <div class="stat-lbl">Ganadas</div>
+    </div>
+    <div class="stat-box" style="background:#fff5f5;">
+        <div class="stat-val" style="color:#f87171;" th:text="${perdidas}">0</div>
+        <div class="stat-lbl">Rendidas</div>
+    </div>
+</div>
+
+<!-- Historial -->
+<div class="card w-full max-w-sm p-6">
+    <h1 class="text-center text-xl font-bold text-teal-500 mb-5">📋 Historial de Partidas</h1>
+
+    <div th:if="${historial == null or #lists.isEmpty(historial)}" class="text-center py-8">
+        <p class="text-4xl mb-3">🎮</p>
+        <p class="text-gray-500 font-semibold">Aún no jugaste ninguna partida</p>
+        <a th:href="@{/juego}" class="btn-primary inline-block mt-4 px-6 py-3 text-sm">Jugar ahora</a>
+    </div>
+
+    <div th:if="${historial != null and !#lists.isEmpty(historial)}">
+        <div th:each="partida, iter : ${historial}" class="row py-3">
+            <div class="flex items-center justify-between">
+                <!-- Número e índice -->
+                <div class="flex items-center gap-2">
+                    <span class="text-gray-300 text-xs font-bold" th:text="${iter.count}">1</span>
+                    <div>
+                        <p class="text-gray-700 font-bold text-sm" th:text="'#' + ${partida.numeroSecreto}">####</p>
+                        <p class="text-gray-400 text-xs"
+                           th:text="${#temporals.format(partida.fechaPartida, 'dd/MM/yyyy HH:mm')}">fecha</p>
+                    </div>
+                </div>
+                <!-- Resultado -->
+                <div class="text-right flex flex-col items-end gap-1">
+                    <span th:if="${partida.resultado == 'Ganada'}"  class="badge-ganada">✅ Ganada</span>
+                    <span th:if="${partida.resultado == 'Perdida'}" class="badge-perdida">🏳️ Rendida</span>
+                    <p class="text-teal-500 font-bold text-xs" th:text="${partida.intentos} + ' intentos'"></p>
+                    <p class="text-gray-400 text-xs" th:text="${partida.tiempoSegundos} + 's'"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a th:href="@{/salir}" class="text-red-400 text-sm font-semibold hover:text-red-600">Cerrar sesión</a>
+</div>
+
+</body>
+</html>

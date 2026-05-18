@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Picas y Fijas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #e0f7f4 0%, #b2ece6 100%); min-height: 100vh; }
+        .card { background: white; border-radius: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+        .btn-primary { background: #2ec4a5; color: white; border-radius: 10px; font-weight: 700;
+                       width: 100%; padding: 14px; font-size: 1rem; border: none; cursor: pointer;
+                       transition: background 0.2s; }
+        .btn-primary:hover { background: #26a88d; }
+        .input-numero { width: 100%; text-align: center; font-size: 1.3rem; color: #aaa;
+                        border: 2px solid #e0e0e0; border-radius: 10px; padding: 14px;
+                        outline: none; letter-spacing: 0.3em; font-family: monospace; }
+        .input-numero:focus { border-color: #2ec4a5; color: #333; }
+        .stat-box { background: #f4fdfb; border-radius: 12px; padding: 16px 28px; text-align: center; }
+        .stat-val { font-size: 2rem; font-weight: 900; color: #2ec4a5; }
+        .stat-lbl { font-size: 0.75rem; color: #999; font-weight: 600; margin-top: 2px; }
+        .historial-row { display: flex; align-items: center; justify-content: space-between;
+                         padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+        .historial-num { font-size: 1.2rem; font-weight: 700; color: #333; letter-spacing: 0.15em; }
+        .historial-res { font-size: 0.9rem; font-weight: 700; color: #2ec4a5; }
+        .badge-idx { color: #bbb; font-size: 0.85rem; min-width: 28px; }
+        .titulo { color: #2ec4a5; font-weight: 900; font-size: 1.7rem; text-align: center; margin-bottom: 20px; }
+        .nav-link { color: #2ec4a5; font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+        .nav-link:hover { text-decoration: underline; }
+        .error-box { background: #fff3f3; border: 1px solid #fca5a5; border-radius: 10px;
+                     color: #dc2626; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 12px; }
+        .success-box { background: #f0fdf4; border: 2px solid #2ec4a5; border-radius: 14px;
+                       padding: 20px; text-align: center; margin-bottom: 16px; }
+        .rendirse-link { color: #bbb; font-size: 0.82rem; text-align: center; margin-top: 10px;
+                         cursor: pointer; text-decoration: underline; display: block; }
+        .rendirse-link:hover { color: #999; }
+        /* Modal de rendirse */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+                         display: flex; align-items: center; justify-content: center; z-index: 50; }
+        .modal-box { background: white; border-radius: 18px; padding: 32px 28px;
+                     max-width: 340px; width: 90%; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+        .numero-secreto-reveal { font-size: 2.5rem; font-weight: 900; color: #2ec4a5;
+                                  letter-spacing: 0.2em; font-family: monospace; margin: 12px 0; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen p-4">
+
+<!-- Navbar -->
+<div class="max-w-md mx-auto w-full flex items-center justify-between mb-4 pt-2">
+    <div class="flex items-center gap-2">
+        <span class="text-2xl" th:text="${avatar}">🧙‍♂️</span>
+        <span class="font-bold text-gray-700" th:text="${nombreUsuario}">Jugador</span>
+    </div>
+    <div class="flex gap-3">
+        <a th:href="@{/perfil}"  class="nav-link">📋 Perfil</a>
+        <a th:href="@{/ranking}" class="nav-link">🏆 Ranking</a>
+        <a th:href="@{/salir}" class="nav-link" style="color:#f87171;">Salir</a>
+    </div>
+</div>
+
+<!-- Card principal -->
+<div class="max-w-md mx-auto w-full card p-6">
+
+    <h1 class="titulo">Picas y Fijas</h1>
+
+    <!-- Mensaje de victoria -->
+    <div th:if="${juegoTerminado and mensajeFinal != null and !#strings.contains(mensajeFinal, 'rendiste')}"
+         class="success-box mb-4">
+        <p class="text-2xl mb-1">🎉</p>
+        <p class="font-bold text-green-700 text-lg" th:text="${mensajeFinal}"></p>
+        <div class="flex gap-2 justify-center mt-3">
+            <a th:href="@{/juego/nuevo}" class="btn-primary" style="width:auto;padding:8px 20px;display:inline-block;">
+                🔄 Nueva partida
+            </a>
+            <a th:href="@{/ranking}" class="btn-primary" style="width:auto;padding:8px 20px;display:inline-block;background:#6366f1;">
+                🏆 Ranking
+            </a>
+        </div>
+    </div>
+
+    <!-- Modal rendirse: muestra el número y opción de nueva partida -->
+    <div th:if="${juegoTerminado and mensajeFinal != null and #strings.contains(mensajeFinal, 'rendiste')}"
+         class="success-box mb-4" style="border-color:#f87171;background:#fff5f5;">
+        <p class="text-xl font-bold text-red-500 mb-1">🏳️ Te rendiste</p>
+        <p class="text-gray-500 text-sm mb-1">El número secreto era:</p>
+        <div class="numero-secreto-reveal" th:text="${numeroSecreto}">????</div>
+        <a th:href="@{/juego/nuevo}" class="btn-primary mt-3" style="display:inline-block;width:auto;padding:10px 24px;">
+            🔄 Nueva partida
+        </a>
+    </div>
+
+    <!-- Error de intento -->
+    <div th:if="${errorIntento}" class="error-box" th:text="${errorIntento}"></div>
+
+    <!-- Formulario (solo si el juego no terminó) -->
+    <div th:if="${!juegoTerminado}">
+        <!-- Indicador de intento actual -->
+        <p class="text-gray-400 text-sm mb-2 text-center">
+            Intento <span class="font-bold text-gray-600" th:text="'#' + (${intentos} + 1)">#1</span>
+            <span class="float-right">
+                <a th:href="@{/juego/nuevo}" class="nav-link" style="color:#f87171;">Nueva partida</a>
+            </span>
+        </p>
+
+        <form th:action="@{/juego/intentar}" method="post" class="mb-4">
+            <input type="text" name="intento" maxlength="4" pattern="\d{4}"
+                   inputmode="numeric" required autocomplete="off"
+                   placeholder="4 dígitos..."
+                   class="input-numero mb-3"/>
+            <button type="submit" class="btn-primary">Enviar</button>
+        </form>
+
+        <!-- Estadísticas -->
+        <div class="flex gap-3 mb-4">
+            <div class="stat-box flex-1">
+                <div class="stat-val" th:text="${intentos}">0</div>
+                <div class="stat-lbl">Intentos</div>
+            </div>
+            <div class="stat-box flex-1">
+                <div class="stat-val" id="cronometro">0:00</div>
+                <div class="stat-lbl">Tiempo</div>
+            </div>
+        </div>
+
+        <!-- Último resultado -->
+        <div th:if="${historialIntentos != null and !#lists.isEmpty(historialIntentos)}"
+             class="flex gap-3 mb-4">
+            <div class="stat-box flex-1">
+                <div class="stat-val"
+                     th:text="${historialIntentos[#lists.size(historialIntentos)-1].fijas}">0</div>
+                <div class="stat-lbl">Fijas</div>
+            </div>
+            <div class="stat-box flex-1">
+                <div class="stat-val"
+                     th:text="${historialIntentos[#lists.size(historialIntentos)-1].picas}">0</div>
+                <div class="stat-lbl">Picas</div>
+            </div>
+        </div>
+
+        <!-- Rendirse -->
+        <a href="#" onclick="confirmarRendirse()" class="rendirse-link">
+            🏳️ Rendirse y ver el número secreto
+        </a>
+    </div>
+
+    <!-- Historial -->
+    <div th:if="${historialIntentos != null and !#lists.isEmpty(historialIntentos)}" class="mt-4">
+        <p class="text-gray-500 text-sm font-semibold mb-2">Historial</p>
+        <div th:each="entrada, iter : ${historialIntentos}" class="historial-row">
+            <span class="badge-idx" th:text="'#' + ${iter.count}"></span>
+            <span class="historial-num" th:text="${entrada.numero}"></span>
+            <span class="historial-res"
+                  th:text="${entrada.fijas} + 'F ' + ${entrada.picas} + 'P'"></span>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal confirmación rendirse -->
+<div id="modalRendirse" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+        <p class="text-4xl mb-3">🏳️</p>
+        <h3 class="font-black text-xl text-gray-800 mb-2">¿Segura que te rindes?</h3>
+        <p class="text-gray-500 text-sm mb-6">Se revelará el número secreto y la partida se guardará como perdida.</p>
+        <div class="flex gap-3">
+            <a th:href="@{/juego/nuevo(resultado='rendirse')}"
+               class="btn-primary" style="background:#f87171;">
+                Sí, rendirme
+            </a>
+            <button onclick="cerrarModal()" class="btn-primary" style="background:#e5e7eb;color:#555;">
+                Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Cronómetro
+    const inicio = Date.now();
+    const terminado = /*[[${juegoTerminado}]]*/ false;
+    if (!terminado) {
+        setInterval(() => {
+            const seg = Math.floor((Date.now() - inicio) / 1000);
+            const el = document.getElementById('cronometro');
+            if (el) el.textContent = Math.floor(seg/60) + ':' + String(seg%60).padStart(2,'0');
+        }, 1000);
+    }
+
+    // Auto-focus
+    const inp = document.querySelector('input[name="intento"]');
+    if (inp) inp.focus();
+
+    // Modal rendirse
+    function confirmarRendirse() {
+        document.getElementById('modalRendirse').style.display = 'flex';
+    }
+    function cerrarModal() {
+        document.getElementById('modalRendirse').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>

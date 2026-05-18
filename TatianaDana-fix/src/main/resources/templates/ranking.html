@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Picas y Fijas – Ranking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%); min-height: 100vh; }
+        .card { background: white; border-radius: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+        .teal { color: #2ecc9a; }
+        .row-normal { border-bottom: 1px solid #f0f0f0; }
+        .row-normal:last-child { border-bottom: none; }
+        .row-me { background: #f0fdf9; border-radius: 10px; border-bottom: none; margin: 2px 0; }
+        .row-sin-victoria { opacity: 0.55; border-bottom: 1px solid #f0f0f0; }
+        .row-sin-victoria:last-child { border-bottom: none; }
+        .you-badge { background: #2ecc9a; color: white; border-radius: 6px;
+                     padding: 1px 7px; font-size: 0.68rem; font-weight: 700; }
+        .btn-primary { background: #2ecc9a; color: white; border-radius: 10px;
+                       font-weight: 600; transition: background 0.2s; }
+        .btn-primary:hover { background: #27b589; }
+    </style>
+</head>
+<body class="flex flex-col items-center p-4 pt-8">
+
+<!-- Navbar -->
+<div class="w-full max-w-sm flex justify-between items-center mb-4 px-1">
+    <div class="flex items-center gap-2">
+        <span class="text-xl" th:text="${avatar}">🧙</span>
+        <span class="text-gray-500 text-sm font-medium" th:text="${nombreUsuario}">Jugador</span>
+    </div>
+    <div class="flex gap-3">
+        <a th:href="@{/perfil}" class="text-teal-500 text-sm font-semibold hover:text-teal-700">📋 Perfil</a>
+        <a th:href="@{/juego}"  class="text-teal-500 text-sm font-semibold hover:text-teal-700">🎯 Jugar</a>
+    </div>
+</div>
+
+<div class="card w-full max-w-sm p-6">
+    <h1 class="text-center text-2xl font-bold text-teal-500 mb-1">🏆 Ranking</h1>
+    <p class="text-center text-gray-400 text-xs mb-5">Mejor partida ganada por jugador</p>
+
+    <!-- Sin datos -->
+    <div th:if="${#lists.isEmpty(ranking)}" class="text-center py-8">
+        <p class="text-4xl mb-3">😴</p>
+        <p class="text-gray-500 font-semibold">Nadie ha jugado aún</p>
+        <a th:href="@{/juego}" class="btn-primary inline-block mt-4 px-6 py-3 text-sm">Jugar ahora</a>
+    </div>
+
+    <!-- Lista de jugadores -->
+    <div th:if="${!#lists.isEmpty(ranking)}">
+        <div th:each="fila : ${ranking}"
+             th:with="esYo=${fila['usuario'].nombreUsuario == nombreUsuario},
+                      esGanador=${fila['ganador']}"
+             th:class="${esYo} ? 'row-me flex items-center gap-3 py-3 px-2'
+                               : (${esGanador} ? 'row-normal flex items-center gap-3 py-3 px-2'
+                                               : 'row-sin-victoria flex items-center gap-3 py-3 px-2')">
+
+            <!-- Posición -->
+            <div class="w-8 text-center flex-shrink-0">
+                <span th:if="${fila['posicion'] == 1}" class="text-lg">🥇</span>
+                <span th:if="${fila['posicion'] == 2}" class="text-lg">🥈</span>
+                <span th:if="${fila['posicion'] == 3}" class="text-lg">🥉</span>
+                <span th:if="${fila['ganador'] and fila['posicion'] != 1 and fila['posicion'] != 2 and fila['posicion'] != 3}"
+                      class="text-gray-400 font-bold text-sm"
+                      th:text="${fila['posicion']}"></span>
+                <span th:if="${!fila['ganador']}"
+                      class="text-gray-300 font-bold text-sm">—</span>
+            </div>
+
+            <!-- Avatar + nombre -->
+            <span class="text-xl flex-shrink-0" th:text="${fila['usuario'].avatar}"></span>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1 flex-wrap">
+                    <span class="text-gray-700 font-medium text-sm truncate"
+                          th:text="${fila['usuario'].nombreUsuario}"></span>
+                    <span th:if="${esYo}" class="you-badge">Tú</span>
+                </div>
+                <p th:if="${!fila['ganador']}" class="text-gray-300 text-xs">Sin victorias aún</p>
+            </div>
+
+            <!-- Stats (solo ganadores) -->
+            <div th:if="${fila['ganador']}" class="text-right flex-shrink-0">
+                <p class="teal font-bold text-sm" th:text="${fila['intentos']} + ' intentos'"></p>
+                <p class="text-gray-300 text-xs" th:text="${fila['tiempoSegundos']} + 's'"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
