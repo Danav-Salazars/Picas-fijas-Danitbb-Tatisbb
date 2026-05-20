@@ -15,7 +15,7 @@
         .avatar-label input[type="radio"] { display: none; }
         .avatar-label .avatar-box {
             border: 2px solid #e0e0e0; border-radius: 12px; padding: 8px;
-            cursor: pointer; font-size: 1.6rem; text-align: center;
+            cursor: pointer; text-align: center;
             transition: all 0.15s;
         }
         .avatar-label input[type="radio"]:checked + .avatar-box {
@@ -45,10 +45,13 @@
         <div>
             <label class="block text-gray-500 text-sm mb-3 font-medium">Tu avatar</label>
             <div class="grid grid-cols-4 gap-2">
-                <label th:each="emoji : ${ {'🧙','🐉','⚔️','🧝','🦊','🐺','🦁','🐦','🌟','💎','🔮','🎯'} }"
+                <label th:each="img : ${ {'AVA1.png','AVA2.png','AVA3.png','AVA4.png','AVA5.png',
+                                          'AVA6.png','AVA7.png','AVA8.png','AVA9.png','AVA10.png'} }"
                        class="avatar-label">
-                    <input type="radio" name="avatar" th:value="${emoji}" required/>
-                    <div class="avatar-box" th:text="${emoji}"></div>
+                    <input type="radio" name="avatar" th:value="${img}" required/>
+                    <div class="avatar-box">
+                        <img th:src="@{/__${img}__}" style="width:2.5rem; height:2.5rem; object-fit:cover; border-radius:8px;"/>
+                    </div>
                 </label>
             </div>
         </div>

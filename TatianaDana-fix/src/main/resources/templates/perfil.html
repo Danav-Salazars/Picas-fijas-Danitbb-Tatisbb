@@ -25,7 +25,7 @@
 <!-- Navbar -->
 <div class="w-full max-w-sm flex justify-between items-center mb-4 px-1">
     <div class="flex items-center gap-2">
-        <span class="text-xl" th:text="${avatar}">🧙</span>
+        <img th:src="@{'/'+${avatar}}" style="width:2rem; height:2rem; object-fit:cover; border-radius:50%;"/>
         <span class="text-gray-700 font-bold" th:text="${nombreUsuario}">Jugador</span>
     </div>
     <div class="flex gap-3">
@@ -85,7 +85,7 @@
 </div>
 
 <div class="mt-4">
-    <a th:href="@{/salir}" class="text-red-400 text-sm font-semibold hover:text-red-600">Cerrar sesión</a>
+    <a th:href="@{/salir}" class="text-red-400 text-sm font-semibold hover:text-teal-500">Cerrar sesión</a>
 </div>
 
 </body>

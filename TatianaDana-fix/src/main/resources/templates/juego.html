@@ -34,7 +34,6 @@
         .rendirse-link { color: #bbb; font-size: 0.82rem; text-align: center; margin-top: 10px;
                          cursor: pointer; text-decoration: underline; display: block; }
         .rendirse-link:hover { color: #999; }
-        /* Modal de rendirse */
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35);
                          display: flex; align-items: center; justify-content: center; z-index: 50; }
         .modal-box { background: white; border-radius: 18px; padding: 32px 28px;
@@ -48,7 +47,7 @@
 <!-- Navbar -->
 <div class="max-w-md mx-auto w-full flex items-center justify-between mb-4 pt-2">
     <div class="flex items-center gap-2">
-        <span class="text-2xl" th:text="${avatar}">🧙‍♂️</span>
+        <img th:src="@{'/'+${avatar}}" style="width:2rem; height:2rem; object-fit:cover; border-radius:50%;"/>
         <span class="font-bold text-gray-700" th:text="${nombreUsuario}">Jugador</span>
     </div>
     <div class="flex gap-3">
@@ -78,7 +77,7 @@
         </div>
     </div>
 
-    <!-- Modal rendirse: muestra el número y opción de nueva partida -->
+    <!-- Modal rendirse -->
     <div th:if="${juegoTerminado and mensajeFinal != null and #strings.contains(mensajeFinal, 'rendiste')}"
          class="success-box mb-4" style="border-color:#f87171;background:#fff5f5;">
         <p class="text-xl font-bold text-red-500 mb-1">🏳️ Te rendiste</p>
@@ -94,7 +93,6 @@
 
     <!-- Formulario (solo si el juego no terminó) -->
     <div th:if="${!juegoTerminado}">
-        <!-- Indicador de intento actual -->
         <p class="text-gray-400 text-sm mb-2 text-center">
             Intento <span class="font-bold text-gray-600" th:text="'#' + (${intentos} + 1)">#1</span>
             <span class="float-right">
@@ -110,7 +108,6 @@
             <button type="submit" class="btn-primary">Enviar</button>
         </form>
 
-        <!-- Estadísticas -->
         <div class="flex gap-3 mb-4">
             <div class="stat-box flex-1">
                 <div class="stat-val" th:text="${intentos}">0</div>
@@ -122,7 +119,6 @@
             </div>
         </div>
 
-        <!-- Último resultado -->
         <div th:if="${historialIntentos != null and !#lists.isEmpty(historialIntentos)}"
              class="flex gap-3 mb-4">
             <div class="stat-box flex-1">
@@ -137,7 +133,6 @@
             </div>
         </div>
 
-        <!-- Rendirse -->
         <a href="#" onclick="confirmarRendirse()" class="rendirse-link">
             🏳️ Rendirse y ver el número secreto
         </a>
@@ -175,7 +170,6 @@
 </div>
 
 <script>
-    // Cronómetro
     const inicio = Date.now();
     const terminado = /*[[${juegoTerminado}]]*/ false;
     if (!terminado) {
@@ -186,11 +180,9 @@
         }, 1000);
     }
 
-    // Auto-focus
     const inp = document.querySelector('input[name="intento"]');
     if (inp) inp.focus();
 
-    // Modal rendirse
     function confirmarRendirse() {
         document.getElementById('modalRendirse').style.display = 'flex';
     }

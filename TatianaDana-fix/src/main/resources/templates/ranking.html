@@ -26,7 +26,7 @@
 <!-- Navbar -->
 <div class="w-full max-w-sm flex justify-between items-center mb-4 px-1">
     <div class="flex items-center gap-2">
-        <span class="text-xl" th:text="${avatar}">🧙</span>
+        <img th:src="@{'/'+${avatar}}" style="width:2rem; height:2rem; object-fit:cover; border-radius:50%;"/>
         <span class="text-gray-500 text-sm font-medium" th:text="${nombreUsuario}">Jugador</span>
     </div>
     <div class="flex gap-3">
@@ -68,7 +68,7 @@
             </div>
 
             <!-- Avatar + nombre -->
-            <span class="text-xl flex-shrink-0" th:text="${fila['usuario'].avatar}"></span>
+            <img th:src="@{'/'+${fila['usuario'].avatar}}" style="width:2rem; height:2rem; object-fit:cover; border-radius:50%;" class="flex-shrink-0"/>
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-1 flex-wrap">
                     <span class="text-gray-700 font-medium text-sm truncate"
